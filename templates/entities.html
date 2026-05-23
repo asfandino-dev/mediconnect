@@ -1,0 +1,66 @@
+{% extends "layout.html" %}
+
+{% block title %}Entidades{% endblock %}
+{% block header %}Administración de Sedes y Especialidades{% endblock %}
+
+{% block content %}
+<div class="flex flex-wrap -mx-3">
+    <!-- Sedes -->
+    <div class="w-full md:w-1/2 px-3 mb-6">
+        <div class="bg-white p-6 rounded shadow">
+            <h4 class="text-xl font-bold mb-4">Sedes</h4>
+            <form action="{{ url_for('entities') }}" method="POST" class="mb-6">
+                <input type="hidden" name="type" value="clinic">
+                <div class="mb-4">
+                    <input type="text" name="name" placeholder="Nombre de la Sede" class="shadow border rounded w-full py-2 px-3 text-gray-700" required>
+                </div>
+                <div class="mb-4">
+                    <input type="text" name="address" placeholder="Dirección" class="shadow border rounded w-full py-2 px-3 text-gray-700" required>
+                </div>
+                <button type="submit" class="bg-blue-600 hover:bg-blue-800 text-white font-bold py-2 px-4 rounded w-full">Agregar Sede</button>
+            </form>
+            <ul class="border-t pt-4">
+                {% for clinic in clinics %}
+                <li class="py-4 border-b">
+                    <form action="{{ url_for('edit_entity', entity_type='clinic', id=clinic.id) }}" method="POST" class="flex flex-col space-y-2">
+                        <input type="text" name="name" value="{{ clinic.name }}" class="border rounded px-2 py-1 text-sm">
+                        <input type="text" name="address" value="{{ clinic.address }}" class="border rounded px-2 py-1 text-sm">
+                        <div class="flex space-x-2">
+                            <button type="submit" class="text-blue-600 text-xs hover:underline">Actualizar</button>
+                            <a href="{{ url_for('delete_entity', entity_type='clinic', id=clinic.id) }}" class="text-red-600 text-xs hover:underline" onclick="return confirm('¿Eliminar?')">Eliminar</a>
+                        </div>
+                    </form>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+
+    <!-- Especialidades -->
+    <div class="w-full md:w-1/2 px-3 mb-6">
+        <div class="bg-white p-6 rounded shadow">
+            <h4 class="text-xl font-bold mb-4">Especialidades</h4>
+            <form action="{{ url_for('entities') }}" method="POST" class="mb-6">
+                <input type="hidden" name="type" value="specialty">
+                <div class="mb-4">
+                    <input type="text" name="name" placeholder="Nombre de la Especialidad" class="shadow border rounded w-full py-2 px-3 text-gray-700" required>
+                </div>
+                <button type="submit" class="bg-blue-600 hover:bg-blue-800 text-white font-bold py-2 px-4 rounded w-full">Agregar Especialidad</button>
+            </form>
+            <ul class="border-t pt-4">
+                {% for spec in specialties %}
+                <li class="py-4 border-b">
+                    <form action="{{ url_for('edit_entity', entity_type='specialty', id=spec.id) }}" method="POST" class="flex flex-col space-y-2">
+                        <input type="text" name="name" value="{{ spec.name }}" class="border rounded px-2 py-1 text-sm">
+                        <div class="flex space-x-2">
+                            <button type="submit" class="text-blue-600 text-xs hover:underline">Actualizar</button>
+                            <a href="{{ url_for('delete_entity', entity_type='specialty', id=spec.id) }}" class="text-red-600 text-xs hover:underline" onclick="return confirm('¿Eliminar?')">Eliminar</a>
+                        </div>
+                    </form>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

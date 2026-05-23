@@ -1,0 +1,103 @@
+{% extends "layout.html" %}
+
+{% block title %}Dashboard{% endblock %}
+{% block header %}Bienvenido, {{ current_user.full_name }} ({{ current_user.role }}){% endblock %}
+
+{% block content %}
+<div class="flex flex-wrap">
+    {% if metrics %}
+    <div class="w-full md:w-1/3 p-3">
+        <div class="bg-white border rounded shadow p-2">
+            <div class="flex flex-row items-center">
+                <div class="flex-shrink pr-4">
+                    <div class="rounded p-3 bg-green-600"><i class="fa fa-wallet fa-2x fa-fw fa-inverse"></i></div>
+                </div>
+                <div class="flex-1 text-right md:text-center">
+                    <h5 class="font-bold uppercase text-gray-500">Ocupación (30d)</h5>
+                    <h3 class="font-bold text-3xl">{{ metrics.occupancy|round(1) }}%</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="w-full md:w-1/3 p-3">
+        <div class="bg-white border rounded shadow p-2">
+            <div class="flex flex-row items-center">
+                <div class="flex-shrink pr-4">
+                    <div class="rounded p-3 bg-red-600"><i class="fas fa-users fa-2x fa-fw fa-inverse"></i></div>
+                </div>
+                <div class="flex-1 text-right md:text-center">
+                    <h5 class="font-bold uppercase text-gray-500">Ausentismo (30d)</h5>
+                    <h3 class="font-bold text-3xl">{{ metrics.absenteeism|round(1) }}%</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="w-full md:w-1/3 p-3">
+        <div class="bg-white border rounded shadow p-2">
+            <div class="flex flex-row items-center">
+                <div class="flex-shrink pr-4">
+                    <div class="rounded p-3 bg-blue-600"><i class="fas fa-server fa-2x fa-fw fa-inverse"></i></div>
+                </div>
+                <div class="flex-1 text-right md:text-center">
+                    <h5 class="font-bold uppercase text-gray-500">Total Citas (30d)</h5>
+                    <h3 class="font-bold text-3xl">{{ metrics.total }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<div class="mt-8">
+    <h4 class="text-xl font-bold mb-4">Agenda de Citas</h4>
+    <div class="bg-white shadow-md rounded my-6">
+        <table class="text-left w-full border-collapse">
+            <thead>
+                <tr>
+                    <th class="py-4 px-6 bg-grey-lightest font-bold uppercase text-sm text-grey-dark border-b border-grey-light">Fecha/Hora</th>
+                    <th class="py-4 px-6 bg-grey-lightest font-bold uppercase text-sm text-grey-dark border-b border-grey-light">Paciente/Médico</th>
+                    <th class="py-4 px-6 bg-grey-lightest font-bold uppercase text-sm text-grey-dark border-b border-grey-light">Estado</th>
+                    <th class="py-4 px-6 bg-grey-lightest font-bold uppercase text-sm text-grey-dark border-b border-grey-light">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for appt in appointments %}
+                <tr class="hover:bg-grey-lighter">
+                    <td class="py-4 px-6 border-b border-grey-light">{{ appt.date }} {{ appt.time }}</td>
+                    <td class="py-4 px-6 border-b border-grey-light">
+                        {% if current_user.role == 'Paciente' %}
+                            {{ appt.doctor.user.full_name }} ({{ appt.doctor.specialty.name }})
+                        {% else %}
+                            {{ appt.patient.full_name }}
+                        {% endif %}
+                    </td>
+                    <td class="py-4 px-6 border-b border-grey-light">
+                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full
+                            {% if appt.status == 'Agendada' %} bg-blue-100 text-blue-800
+                            {% elif appt.status == 'Atendida' %} bg-green-100 text-green-800
+                            {% else %} bg-red-100 text-red-800 {% endif %}">
+                            {{ appt.status }}
+                        </span>
+                    </td>
+                    <td class="py-4 px-6 border-b border-grey-light">
+                        {% if appt.status == 'Agendada' %}
+                            {% if current_user.role == 'Paciente' or current_user.role == 'Administrador' or current_user.role == 'Recepcionista' %}
+                            <a href="{{ url_for('cancel_appointment', id=appt.id) }}" class="text-red-600 hover:text-red-900 mr-2">Cancelar</a>
+                            {% endif %}
+                            {% if current_user.role == 'Medico' %}
+                            <a href="{{ url_for('update_status', id=appt.id, status='Atendida') }}" class="text-green-600 hover:text-green-900 mr-2">Atendida</a>
+                            <a href="{{ url_for('update_status', id=appt.id, status='Ausente') }}" class="text-orange-600 hover:text-orange-900">Ausente</a>
+                            {% endif %}
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4" class="py-4 px-6 border-b border-grey-light text-center">No hay citas registradas.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
